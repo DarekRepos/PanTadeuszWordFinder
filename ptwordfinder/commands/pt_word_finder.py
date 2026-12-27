@@ -144,6 +144,17 @@ def count_multiple_words_in_file(words: Set[str], searched_file: str) -> int:
         from the file.
         The function returns the total count of occurrences of words
         from 'words' in the file.
+
+    Example:
+        Count full tokens after stripping punctuation. Matching is case-sensitive.
+
+        >>> from pathlib import Path
+        >>> from tempfile import TemporaryDirectory
+        >>> with TemporaryDirectory() as folder:
+        ...     path = Path(folder) / "verse.txt"
+        ...     _ = path.write_text("Pan, pan Tadeusz! Pan", encoding="utf-8")
+        ...     count_multiple_words_in_file({"Pan", "Tadeusz"}, str(path))
+        3
     """
 
     counter = 0
@@ -164,6 +175,17 @@ def count_word_in_file(word: str, searched_file: str) -> int:
 
     Returns:
         int: The count of occurrences of the word in the file.
+
+    Example:
+        A match can also occur inside a longer word.
+
+        >>> from pathlib import Path
+        >>> from tempfile import TemporaryDirectory
+        >>> with TemporaryDirectory() as folder:
+        ...     path = Path(folder) / "words.txt"
+        ...     _ = path.write_text("cat scatter Cat", encoding="utf-8")
+        ...     count_word_in_file("cat", str(path))
+        2
     """
     try:
         count = 0
@@ -193,6 +215,17 @@ def count_pattern_in_file(pattern: str, searched_file: str) -> int:
 
     Returns:
         int: The number of occurrences of the pattern in the file.
+
+    Example:
+        The dot matches a literal dot because the pattern is escaped.
+
+        >>> from pathlib import Path
+        >>> from tempfile import TemporaryDirectory
+        >>> with TemporaryDirectory() as folder:
+        ...     path = Path(folder) / "values.txt"
+        ...     _ = path.write_text("1.2 1x2 1.2", encoding="utf-8")
+        ...     count_pattern_in_file("1.2", str(path))
+        2
     """
     sanitized_pattern = sanitize_pattern(pattern)
     counter = 0
@@ -207,18 +240,19 @@ def count_pattern_in_file(pattern: str, searched_file: str) -> int:
 def non_blank_lines(text_file: Iterator[str]) -> Iterator[List[str]]:
     """Generate non-blank lines from a text file.
 
-    - erased blank lines from begin and end of string
-    - it also remove all non alphanumerical characters
-    - exclude space character
-
-    Input: any string text from opened file
+    Split on whitespace and keep only alphanumeric characters in each
+    token. A punctuation-only token becomes an empty string.
 
     Args:
         text_file (file): The input text file.
 
     Yields:
         list: Non-blank lines of the text file.
-        example : ['word','','word']
+
+    Example:
+        >>> lines = iter(["  Pan,  Tadeusz! ", "   ", "A - B"])
+        >>> list(non_blank_lines(lines))
+        [['Pan', 'Tadeusz'], ['A', '', 'B']]
     """
     for line in text_file:
         line = line.strip()
@@ -233,14 +267,17 @@ def non_blank_lines(text_file: Iterator[str]) -> Iterator[List[str]]:
 
 def sanitize_pattern(pattern: str) -> str:
     """
-    Sanitizes a pattern string to prevent potential security vulnerabilities
-    in regular expressions, specifically injection attacks like SQL injection.
+    Escape regular expression metacharacters for literal matching.
 
     Args:
         pattern (str): The pattern to sanitize.
 
     Returns:
         str: The sanitized pattern.
+
+    Example:
+        >>> print(sanitize_pattern("a+b.txt"))
+        a\\+b\\.txt
     """
 
     if not isinstance(pattern, str):
