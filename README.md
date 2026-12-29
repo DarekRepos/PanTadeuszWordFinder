@@ -10,7 +10,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![CI](https://github.com/DarekRepos/PanTadeuszWordFinder/actions/workflows/python-publish.yml/badge.svg)](https://github.com/DarekRepos/PanTadeuszWordFinder/actions)
 
-Python word & pattern counter – single words, word lists or regex – originally built for Pan Tadeusz analysis
+Count words, phrases and literal patterns in text files with Python.
+PTWordFinder was originally built to analyze *Pan Tadeusz*.
+
+[Build the documentation](#build-the-documentation) · [Quick start](docs/index.rst) · [Command-line guide](docs/cli.rst) · [Python API](docs/api.rst)
 
 > "What specific words would you like to read?" Counting words in "Pan Tadeusz" poem
 
@@ -78,11 +81,11 @@ python -m pip install dist/PTWordFinder-*.whl
 python word_counter.py [OPTIONS]
 
 Options:
-  -w, --words-input-file FILE     File containing words to search for (mutually exclusive with --single-word)
+  -i, --words-input-file FILE     File containing words to search for (mutually exclusive with --single-word)
   -s, --searched-file FILE        Path to the text file to search in (required)
   -w, --single-word WORD          Specific word to count (mutually exclusive with --words-input-file)
-  -p, --pattern PATTERN           Regular expression pattern to match
-  -h, --help                      Show this help message and exit
+  -p, --pattern PATTERN           Literal pattern to match (regex characters are escaped)
+      --help                      Show this help message and exit
 ```
 
 **Usage Demo:**
@@ -93,26 +96,39 @@ Options:
 
 ## Examples
 
-Count the word "python" in `my_text.txt`:
+Count occurrences of "python" in `my_text.txt`, including inside longer words:
 
 ```
 python word_counter.py --single-word python --searched-file my_text.txt
 ```
 
-Find the frequency of all words in `word_list.txt` in `large_file.txt`:
+Count the combined matches for the words in `word_list.txt` in `large_file.txt`:
 
 ```
 python word_counter.py --words-input-file word_list.txt --searched-file large_file.txt
 ```
 
-Match instances of the regular expression `[a-z0-9]{5}` in `passwords.txt`:
+Count the literal text `a.b` in `my_text.txt`:
 
 ```
-python word_counter.py --pattern "[a-z0-9]{5}" --searched-file passwords.txt
+python word_counter.py --pattern "a.b" --searched-file my_text.txt
 ```
 
 ## Development
 
-If you want to contribute to the project and need to update demo recordings (GIFs), you can find the full technical instructions here: [Recording Guide](record.md).
+### Build the documentation
+
+In a virtual environment, run these commands from the repository root.
+
+```sh
+python -m pip install -e . -r docs/requirements.txt
+python -m sphinx -W -n -b html docs docs/_build/html
+python -m sphinx -W -b doctest docs docs/_build/doctest
+```
+
+Open `docs/_build/html/index.html` in a browser. The final command tests
+the Python examples against your checkout.
+
+### Demo recordings
 
 If you want to contribute to the project and need to update demo recordings (GIFs), you can find the full technical instructions here: [Recording Guide](record.md).

@@ -1,0 +1,23 @@
+.counts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: 1.25rem;
+    margin: 1.5rem 0;
+}
+
+.counts p {
+    border-top: 2px solid var(--color-brand-primary);
+    margin: 0;
+    padding-top: .5rem;
+}
+
+.counts strong {
+    color: var(--color-brand-primary);
+    display: block;
+    font: bold 2.75rem/1.2 Georgia, serif;
+}
+
+.highlight pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
