@@ -82,6 +82,7 @@ Options:
   -s, --searched-file FILE        Path to the text file to search in (required)
   -w, --single-word WORD          Specific word to count (mutually exclusive with --words-input-file)
   -p, --pattern PATTERN           Regular expression pattern to match
+  -v, --verbose                   Log progress to stderr
   -h, --help                      Show this help message and exit
 ```
 
@@ -109,6 +110,13 @@ Match instances of the regular expression `[a-z0-9]{5}` in `passwords.txt`:
 
 ```
 python word_counter.py --pattern "[a-z0-9]{5}" --searched-file passwords.txt
+```
+
+Use `--verbose` to see the search mode and completion time on standard error.
+You can save these diagnostics separately from the normal results.
+
+```bash
+python word_counter.py -v -w python -s my_text.txt 2>search.log
 ```
 
 ## Development

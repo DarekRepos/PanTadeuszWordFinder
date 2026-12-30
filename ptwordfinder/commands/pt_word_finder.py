@@ -32,6 +32,8 @@ import time
 import re
 import click
 
+from ptwordfinder.cli_logging import make_logger
+
 
 @click.command()
 @click.option(
@@ -54,11 +56,13 @@ import click
     help="Specific word to count (exclusive to --words-input-file)",
 )
 @click.option("--pattern", "-p", help="Regular expression pattern to match")
+@click.option("-v", "--verbose", is_flag=True, help="Log progress to stderr.")
 def calculate_words(
     words_input_file: click.File,
     searched_file: str,
     single_word: str,
     pattern: str,
+    verbose: bool = False,
 ) -> None:
     """
     Count the occurrence of words in a text file.
@@ -70,6 +74,7 @@ def calculate_words(
         single_word (str, optional): Specific word to count. Defaults to None.
         pattern (str, optional): Regular expression pattern to match.
                                  Defaults to None.
+        verbose (bool): Log progress to stderr.
 
     Note:
         --words-input-file and --single-word are mutually exclusive.
@@ -96,6 +101,7 @@ def calculate_words(
         )
         sys.exit(1)
 
+    logger = make_logger(verbose)
     start_time = time.time()
 
     if words_input_file:
@@ -103,6 +109,7 @@ def calculate_words(
         with open(words_input_file.name, "r", encoding="utf8") as file:
             word_list = [elt.strip() for elt in file.readlines()]
             words = set(word_list)
+            logger.info("Searching for %d distinct words", len(words))
             counter = count_multiple_words_in_file(words, searched_file)
             file1 = words_input_file.name
             file2 = searched_file
@@ -110,17 +117,20 @@ def calculate_words(
 
     elif single_word:
         # Count specific word
+        logger.info("Searching for a single word")
         counter = count_word_in_file(single_word, searched_file)
         print(f"Found '{single_word}' {counter} times in '{searched_file}'.")
 
     else:
         # Match regular expression pattern
+        logger.info("Searching for a pattern")
         c = count_pattern_in_file(pattern, searched_file)
         with open(searched_file, "r", encoding="utf8") as f:
             print(f"Found {c} matches for pattern '{pattern}' in '{f.name}'.")
 
     stop_time = time.time()
     elapsed_time = stop_time - start_time
+    logger.info("Search completed in %.3f seconds", elapsed_time)
     print(f"Time elapsed: {elapsed_time:.1f} seconds")
 
 
